@@ -1,0 +1,60 @@
+{
+  "id": "oh-my-claw",
+  "name": "oh-my-claw critic",
+  "description": "Agentic LLM critic that reviews agent_end runs and re-tasks the session via subagent.run when the completion fails the judge checklist.",
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "default": true,
+        "description": "Master toggle. Set to false to no-op the agent_end hook entirely."
+      },
+      "judgeProvider": {
+        "type": "string",
+        "description": "Provider id for the critic LLM turn (e.g. anthropic). Defaults to runtime default."
+      },
+      "judgeModel": {
+        "type": "string",
+        "description": "Model id for the critic LLM turn. Defaults to runtime default."
+      },
+      "maxRejects": {
+        "type": "number",
+        "default": 3,
+        "minimum": 1,
+        "maximum": 10,
+        "description": "How many times to re-task the same session before giving up."
+      },
+      "criticTimeoutMs": {
+        "type": "number",
+        "default": 60000,
+        "description": "Wall-clock timeout for one critic LLM turn."
+      },
+      "retaskTimeoutMs": {
+        "type": "number",
+        "default": 300000,
+        "description": "Wall-clock timeout for waiting on the re-tasked subagent run. Decoupled from criticTimeoutMs so slow re-runs don't double-fire."
+      },
+      "sessionKeyAllowlistRegex": {
+        "type": "string",
+        "description": "If set, only sessions whose sessionKey matches this regex are reviewed (e.g. ^acp:claudecode:.* to limit to ACP-based Claude Code runs)."
+      },
+      "channelIdAllowlistRegex": {
+        "type": "string",
+        "description": "If set, only sessions on channels whose channelId matches this regex are reviewed."
+      },
+      "criticToolsAllow": {
+        "type": "array",
+        "items": { "type": "string" },
+        "default": ["read", "bash"],
+        "description": "Tool allowlist for the critic embedded agent. Read-only by default. NEVER include 'edit', 'write', or 'exec' — critic must not mutate the artifacts it's judging. The plugin enforces a forbidden-tools filter at register time."
+      },
+      "disableCriticTools": {
+        "type": "boolean",
+        "default": false,
+        "description": "Hard kill switch — if true, critic falls back to text-only judgment with no tool access (the v0.2 behavior)."
+      }
+    }
+  }
+}
